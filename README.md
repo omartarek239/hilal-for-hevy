@@ -19,6 +19,8 @@ Built for Hevy Labs 2026, Niche solution. An independent companion for Hevy, not
 
 Your original routines are never changed. Free Hevy accounts hold 4 routines, so they may need to delete one first or follow the plan from the page.
 
+To remove the plan later, delete its routines first, then the folder. Deleting only the folder in Hevy moves its routines to “My Routines”.
+
 ## How it decides
 
 | | Before iftar | After iftar | After taraweeh | Week after Eid |
