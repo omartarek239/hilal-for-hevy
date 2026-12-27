@@ -84,7 +84,7 @@
     return `<div class="top"><div class="brand"><img src="icon.svg" alt=""><span>${t.name} <small>${t.tag}</small></span></div>
       ${S.view === "plan" && !S.sample ? `<button class="quiet" data-a="signout">${t.signout}</button>` : ""}
       <button class="quiet" data-a="lang" lang="${lang === "ar" ? "en" : "ar"}">${t.other}</button></div>
-      <div role="status" aria-live="polite">${S.err ? `<div class="note err">${esc(t.errors[S.err] || t.errors.other)}${S.err === "signed-out" && S.view === "plan" ? ` <button class="primary" data-a="connect">${t.connect}</button>` : ""}</div>` : ""}${S.msg ? `<div class="note">${esc(S.msg)}${S.next ? ` <button class="primary" data-a="tab" data-v="${S.next}">${t.nextPart(t.tabs[S.next])}</button>` : ""}</div>` : ""}</div>`;
+      <div role="status" aria-live="polite">${S.err ? `<div class="note err">${esc(t.errors[S.err] || t.errors.other)}${S.err === "signed-out" && S.view === "plan" ? ` <button class="primary" data-a="connect">${t.connect}</button>` : ""}${S.err === "routine-limit" && S.view === "plan" ? ` <button class="primary" data-a="cards">${t.errors.toPlan}</button>` : ""}</div>` : ""}${S.msg ? `<div class="note">${esc(S.msg)}${S.next ? ` <button class="primary" data-a="tab" data-v="${S.next}">${t.nextPart(t.tabs[S.next])}</button>` : ""}</div>` : ""}</div>`;
   }
 
   function home() {
@@ -123,7 +123,7 @@
     const name = on ? label(x) : x.phase === "eid" ? t.eidDay : "";
     const colour = { fast: "#f2b950", ten: "#7fd1c4", back: "#f0a08c", eid: "#f4eedf" }[x.phase];
     const full = date(x.date, { weekday: "long", day: "numeric", month: "long" });
-    const inner = `${moon(x.day, on || x.phase === "eid" ? colour : "#8b8fae")}<span dir="ltr">${+x.date.slice(8)}/${+x.date.slice(5, 7)}</span><b dir="auto">${x.session === "ten" ? t.fullBody : esc(name) || "&nbsp;"}</b>`;
+    const inner = `${moon(x.day, on || x.phase === "eid" ? colour : "#8b8fae")}<span dir="ltr">${+x.date.slice(8)}/${+x.date.slice(5, 7)}</span><b dir="auto">${x.session === "ten" ? t.short : esc(name) || "&nbsp;"}</b>`;
     return on ? `<button class="moon on ${x.phase}" data-a="pick" data-v="${id}" aria-pressed="${S.pick === id}" aria-label="${full}: ${esc(name)}">${inner}</button>`
       : `<div class="moon ${x.phase}" role="img" aria-label="${full}: ${name || t.none}">${inner}</div>`;
   }
@@ -139,6 +139,7 @@
     }
     return `<section class="panel"><div class="head"><h2>${date(S.o.start, { day: "numeric", month: "long" })} – ${date(H.addDays(S.o.start, S.o.length - 1), { day: "numeric", month: "long", year: "numeric" })}</h2>
       <button data-a="ics" ${S.o.place ? "" : "disabled"}>${t.calendar}</button></div>${rows}<div class="third"><span>${t.eid}</span><div class="moons">${c.back.map((x, i) => cell(x, i, "back")).join("")}</div></div>${info}
+      <p class="hint">${t.names(S.plan.ten.length > 0)}</p>
       <p class="hint">${S.o.place ? t.timeNote : t.nowhere}</p></section>`;
   }
 
@@ -185,7 +186,13 @@
   function stats() {
     const t = T(), o = S.o, d = Math.round((H.parse(o.start) - H.parse(today)) / 864e5), sum = k => Math.round(S.plan.muscles.reduce((a, m) => a + m[k], 0));
     const s = [d > 0 ? [d, t.togo(d)] : d > -o.length ? [1 - d, t.dayOf(1 - d)] : null, [o.days, t.perWeek(o.days)], [sum("now"), t.weekSets(sum("was"))]];
-    return `<div class="stats">${s.filter(Boolean).map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+    return `<div class="stats">${s.filter(Boolean).map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>` + heavier(sum("now"), sum("was"));
+  }
+
+  // More days than usual can add up to more work than usual, which is the opposite of a lighter month.
+  function heavier(now, was) {
+    const t = T(), usual = S.log.perWeek, days = S.o.days;
+    return now > was && days > usual ? `<div class="note">${t.heavier(now, was, days, usual)} <button data-a="num" data-k="days" data-d="${usual - days}">${t.lighter(usual)}</button></div>` : "";
   }
 
   // What a routine's note and the line above the cards say.
@@ -292,6 +299,7 @@
     else if (a === "reset") { S.edits = {}; changed(); }
     else if (a === "tab") { const jump = S.next === v; S.tab = v; changed(); if (jump) { draw(); app.querySelector(".tabs").scrollIntoView({ behavior: "smooth" }); return; } }
     else if (a === "pick") { S.pick = v; S.tab = picked().phase; }
+    else if (a === "cards") { app.querySelector(".tabs").scrollIntoView({ behavior: "smooth" }); return; }
     else if (a === "ics") { download(); return; }
     else if (a === "ask") { ask(); return; }
     draw();
