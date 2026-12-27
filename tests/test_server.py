@@ -68,6 +68,8 @@ class Server(unittest.TestCase):
         self.assertEqual(len(d["workouts"]), 22)
         self.assertEqual({r["id"] for r in d["routines"]}, {"r0", "r1", "r2"})
         self.assertEqual(len(d["muscles"]), 15)
+        helped = {e["exercise_template_id"] for r in [*d["routines"], *d["workouts"]] for e in r["exercises"] if e["assisted"]}
+        self.assertEqual(helped, {i for i, m in d["muscles"].items() if m == "lats"}, "assisted exercises are marked")
         for private in ("private note", "secret", "rpe", "pinned"):
             self.assertNotIn(private, json.dumps(d))
         self.assertEqual(h["Cache-Control"], "no-store")

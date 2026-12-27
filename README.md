@@ -29,7 +29,7 @@ Your original routines are never changed. Free Hevy accounts hold 4 routines, so
 | Rest | +30 s | same | same | same |
 
 - It uses the routines you ran in the last six weeks (or the last six weeks you logged, after a longer break), your usual weekdays, and your own minutes per set to fit the time you have.
-- Sets to failure become normal sets, and drop sets are the first to go.
+- Your heaviest sets stay. Drop sets are the first to go, then the lightest sets. Sets to failure become normal sets.
 - The last ten nights get one full-body session, twice, placed so that neither falls on an odd night. The evening of day 20 is already the night of the 21st, so it stays free too.
 - Timed and distance sets before iftar get about a quarter shorter, at the same pace.
 - Day one is free, and so are the first two days of Eid.

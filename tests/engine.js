@@ -102,6 +102,19 @@
     const s = [{ type: "warmup", reps: 5 }, { type: "dropset", reps: 9 }, { type: "normal", reps: 8 }, { type: "normal", reps: 7 }];
     eq(H.cutSets(s, 2, false).map(x => x.reps), [5, 8, 7]); eq(H.cutSets(s, 0, false), []);
   });
+  test("the heaviest sets stay, in their own order", () => {
+    const s = (...k) => k.map((w, i) => ({ type: "normal", weight_kg: w, reps: i + 1 })), w = (a, n, assisted) => H.cutSets(a, n, false, assisted).map(x => [x.weight_kg, x.reps]);
+    eq(w(s(60, 65, 70), 2), [[65, 2], [70, 3]], "ascending"); eq(w(s(70, 65, 60), 2), [[70, 1], [65, 2]], "descending");
+    eq(w(s(40, 50), 1), [[50, 2]]); eq(w(s(50, 50, 50), 2), [[50, 1], [50, 2]], "equal: the first ones"); eq(w(s(null, null), 1), [[null, 1]], "no weight");
+    eq(w(s(30, 25, 20), 1, true), [[20, 3]], "assisted: the least help");
+    eq(H.cutSets([...s(50), { type: "dropset", weight_kg: 60, reps: 9 }], 1, false).map(x => x.weight_kg), [50], "a drop set never outranks a normal one");
+    const src = { ...log, sources: [{ id: "a", title: "A", exercises: [{ title: "Dip", exercise_template_id: "a", assisted: true, sets: s(30, 20, 10) }] }] };
+    for (const p of ["fast", "ten", "back"]) ok(H.build(src, { a: "chest" }, o())[p][0].exercises[0].sets.some(x => x.weight_kg === 10), p);
+  });
+  test("weights show in the unit they were logged in", () => {
+    const d = (...k) => ({ routines: [], workouts: [{ exercises: [{ sets: k.map(weight_kg => ({ weight_kg })) }] }] });
+    eq(H.unitOf(d(60, 62.5, 41.25, 45.359237)), "kg"); eq(H.unitOf(d(45.359237, 61.2349, 20)), "lb"); eq(H.unitOf(d(45.36, 61.23, 83.91)), "lb", "rounded pounds"); eq(H.unitOf(d(null, 0)), null);
+  });
   test("last ten: one session, distinct muscles, clear of the odd nights", () => {
     for (const when of ["before", "after", "late"]) {
       const p = H.build(log, data.muscles, o({ when }));

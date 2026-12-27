@@ -96,9 +96,11 @@ def load(token):
     workouts = [x for x in workouts if x.get("routine_id") not in mine]
     used = {x.get("routine_id") for x in workouts}
     routines = [x for x in routines if x["id"] in used] if workouts else routines[:7]  # nothing logged yet: plan from saved routines
+    assisted = {x["id"] for x in templates if "assisted" in (x.get("type") or "")}  # there, more weight means more help
     pick = lambda s: {k: s.get(k) for k in ("type", "weight_kg", "reps", "rep_range", "distance_meters", "duration_seconds", "custom_metric")}
     slim = lambda x, *keys: {**{k: x.get(k) for k in ("id", "title", *keys)}, "exercises": [
-        {**{k: e.get(k) for k in ("title", "exercise_template_id", "superset_id", "rest_seconds")}, "sets": [pick(s) for s in e["sets"]]}
+        {**{k: e.get(k) for k in ("title", "exercise_template_id", "superset_id", "rest_seconds")},
+         "assisted": e["exercise_template_id"] in assisted, "sets": [pick(s) for s in e["sets"]]}
         for e in x["exercises"]]}
     ids = {e["exercise_template_id"] for x in [*workouts, *routines] for e in x["exercises"]}
     return {"resumed": resumed, "workouts": [slim(x, "routine_id", "start_time", "end_time") for x in workouts],
@@ -241,12 +243,12 @@ class handler(BaseHTTPRequestHandler):
 
     def post(self):
         route, _ = self.route()
+        size = int(self.headers.get("Content-Length") or 0)
+        if not 0 <= size <= MAX_BODY:
+            raise Bad(413, "too-large")
+        raw = self.rfile.read(size)  # read before any refusal, or the refusal may be lost with the connection
         if self.headers.get("X-Hilal") != "1":  # a custom header cannot be sent cross-site without CORS
             raise Bad(403, "forbidden")
-        size = int(self.headers.get("Content-Length") or 0)
-        if size > MAX_BODY:
-            raise Bad(413, "too-large")
-        raw = self.rfile.read(size)
         if route == "logout":
             return self.reply(200, {}, [self.set_cookie("hilal_t", "", 0)])
         try:

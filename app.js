@@ -26,7 +26,8 @@
         && Array.isArray(v.ids) && ["fast", "ten", "back"].includes(v.tab) ? v : null;
     } catch { return null; }
   }
-  let unit = (() => { try { return localStorage.getItem("hilal-unit"); } catch { return null; } })() || (navigator.language === "en-US" ? "lb" : "kg");
+  const chosenUnit = () => { try { return localStorage.getItem("hilal-unit"); } catch { return null; } }, localUnit = navigator.language === "en-US" ? "lb" : "kg";
+  let unit = chosenUnit() || localUnit;
   const T = () => window.HilalText[lang];
   const loc = () => lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
   const date = (d, o) => new Intl.DateTimeFormat(loc(), { timeZone: "UTC", ...o }).format(H.parse(d));
@@ -53,6 +54,7 @@
   function use(data, sample) {
     S.data = data; S.sample = sample; S.edits = {}; S.saved = {}; S.folder = null; S.pick = S.next = S.msg = null; S.tab = "fast";
     S.log = H.readLog(data, today);
+    unit = chosenUnit() || (!sample && H.unitOf(data)) || localUnit;   // the unit the lifter logs in, unless they picked one here
     const days = Math.min(3, S.log.perWeek), mine = stored(sample), old = mine || stored(false) || stored(true);
     if (old) {                                        // the same tab before a refresh or a new sign-in
       S.o = { ...S.o, ...old.o }; S.touched = old.touched;
@@ -148,7 +150,7 @@
 
   function detail(e) {
     const t = T(), work = a => a.filter(s => s.type !== "warmup"), top = a => work(a).find(s => s.type !== "dropset") || work(a)[0];
-    const s = top(e.sets), old = top(e.source.sets), bdi = x => `<bdi>${x}</bdi>`;
+    const s = top(e.sets), old = top(H.keptSets(e.source.sets, e.keep, e.source.assisted)), bdi = x => `<bdi>${x}</bdi>`;
     if (!s) return t.dropped;
     const range = (a, b) => a === b ? a : `${a}–${b}`;
     const reps = s => s.rep_range && s.rep_range.start != null ? range(s.rep_range.start, s.rep_range.end ?? s.rep_range.start) : s.reps;

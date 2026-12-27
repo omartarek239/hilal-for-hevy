@@ -111,6 +111,13 @@
     return out;
   }
 
+  // Hevy stores kilograms. Weights that are round in kilograms were logged in kilograms, the rest in pounds. Null when there are none.
+  function unitOf(data) {
+    const all = [...data.workouts, ...data.routines].flatMap(x => x.exercises.flatMap(e => e.sets.map(s => s.weight_kg))).filter(Boolean);
+    const round = all.filter(k => Math.abs(k * 4 - Math.round(k * 4)) < 0.004).length;
+    return all.length ? round * 2 >= all.length ? "kg" : "lb" : null;
+  }
+
   // ---------- cutting a session ----------
   // How many working sets each exercise keeps. Spare sets go to whoever lost the largest share; ties go to the earlier exercise.
   function allocate(counts, factor, maxSets) {
@@ -136,13 +143,20 @@
 
   function easeReps(n) { return n == null ? n : n >= 6 ? n - 2 : n > 2 ? n - 1 : n; }
 
-  // Weight is never touched. The first sets stay, drop sets go first, failure becomes a normal set.
-  function cutSets(sets, keep, fasted) {
-    const work = sets.filter(isWork);
-    const order = work.map((s, i) => [s.type === "dropset" ? 1 : 0, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const kept = new Set(order.slice(0, keep).map(x => work[x[1]]));
+  // Which of the lifter's own sets stay, warm-ups included and in their order. Drop sets go first, then the lightest sets,
+  // then the later of two equal ones. On an assisted machine more weight is more help, so there the least help is the hardest set.
+  function keptSets(sets, keep, assisted) {
     if (!keep) return [];
-    return sets.filter(s => !isWork(s) || kept.has(s)).map(s => {
+    const load = s => (s.weight_kg || 0) * (assisted ? -1 : 1);
+    const order = sets.filter(isWork).map((s, i) => ({ s, i, drop: s.type === "dropset" ? 1 : 0 }))
+      .sort((a, b) => a.drop - b.drop || load(b.s) - load(a.s) || a.i - b.i);
+    const kept = new Set(order.slice(0, keep).map(x => x.s));
+    return sets.filter(s => !isWork(s) || kept.has(s));
+  }
+
+  // Weight is never touched. Failure becomes a normal set.
+  function cutSets(sets, keep, fasted, assisted) {
+    return keptSets(sets, keep, assisted).map(s => {
       const o = {
         type: s.type === "failure" ? "normal" : s.type, weight_kg: s.weight_kg ?? null, reps: s.reps ?? null,
         distance_meters: s.distance_meters ?? null, duration_seconds: s.duration_seconds ?? null, custom_metric: s.custom_metric ?? null
@@ -171,7 +185,7 @@
       return {
         key, title: e.title, exercise_template_id: e.exercise_template_id, superset_id: e.superset_id ?? null,
         rest_seconds: e.rest_seconds ? e.rest_seconds + (fasted ? 30 : 0) : null,
-        source: e, was: counts[i], keep, edited: edits[key] != null && keep !== auto[i], sets: cutSets(e.sets, keep, fasted)
+        source: e, was: counts[i], keep, edited: edits[key] != null && keep !== auto[i], sets: cutSets(e.sets, keep, fasted, e.assisted)
       };
     });
     const live = {};
@@ -197,7 +211,7 @@
     const session = cutSession({ id: "ten", title: "", exercises: picked.map(e => ({ ...e, superset_id: null })) }, "ten", 1, 99, fasted, edits);
     session.exercises = session.exercises.map((e, i) => {
       const keep = edits[e.key] == null ? Math.min(cap, e.was) : clamp(edits[e.key], 0, e.was);
-      return { ...e, keep, edited: edits[e.key] != null && keep !== Math.min(cap, e.was), sets: cutSets(picked[i].sets, keep, fasted) };
+      return { ...e, keep, edited: edits[e.key] != null && keep !== Math.min(cap, e.was), sets: cutSets(picked[i].sets, keep, fasted, picked[i].assisted) };
     });
     return session;
   }
@@ -277,5 +291,5 @@
     return L.concat("END:VCALENDAR", "").join("\r\n");
   }
 
-  root.Hilal = { KEEP, GAP, addDays, parse, weekday, nextRamadan, sunset, readLog, allocate, easeReps, cutSets, build, sessionTime, toRoutine, ics };
+  root.Hilal = { KEEP, GAP, addDays, parse, weekday, nextRamadan, sunset, readLog, unitOf, allocate, easeReps, keptSets, cutSets, build, sessionTime, toRoutine, ics };
 })(typeof window === "undefined" ? globalThis : window);

@@ -23,7 +23,7 @@ ROUTINES = [{"id": f"r{i}", "title": f"Day {i}", "folder_id": 1, "exercises": [e
 NOW = datetime.now(timezone.utc)
 WORKOUTS = [{"id": f"w{i}", "title": f"Day {i % 3}", "routine_id": f"r{i % 3}", "description": "secret", "start_time": (NOW - timedelta(days=2 * i + 1)).isoformat(),
              "end_time": (NOW - timedelta(days=2 * i + 1) + timedelta(minutes=60)).isoformat(), "exercises": ROUTINES[i % 3]["exercises"]} for i in range(60)]
-TEMPLATES = [{"id": f"AAAA{i}{j}", "title": "x", "primary_muscle_group": ["chest", "lats", "biceps", "triceps", "quadriceps"][j]} for i in range(23) for j in range(5)]
+TEMPLATES = [{"id": f"AAAA{i}{j}", "title": "x", "type": "bodyweight_assisted" if j == 1 else "weight_reps", "primary_muscle_group": ["chest", "lats", "biceps", "triceps", "quadriceps"][j]} for i in range(23) for j in range(5)]
 
 
 class Fake(BaseHTTPRequestHandler):
