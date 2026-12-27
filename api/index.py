@@ -58,7 +58,7 @@ def paged(token, path, key, size, most):
 
 
 # Titles Hilal gives to what it saves, as in i18n.js. Its own routines are never read back as the usual training.
-OWN = re.compile(r"(Ramadan|Back|رمضان|رجوع) · |(Last ten nights|العشر الأواخر)$")
+OWN = re.compile(r"(Ramadan|After Eid|رمضان|بعد العيد) · |(Last ten nights|العشر الأواخر)$")
 
 
 def own(x):

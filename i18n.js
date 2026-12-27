@@ -51,7 +51,7 @@
       yes: "Save", no: "Cancel", saving: (a, b) => `Saving ${a} of ${b}…`,
       done: (part, f) => `Saved: ${part}. Open Hevy and look in Routines, in the folder “${f}”.`, nextPart: p => `Next: ${p}`,
       again: "You already saved a version of this. Saving again adds a second copy, so delete the older one in Hevy.",
-      folder: y => `Ramadan ${y}`, titles: { fast: t => `Ramadan · ${t}`, ten: () => "Last ten nights", back: t => `Back · ${t}` },
+      folder: y => `Ramadan ${y}`, titles: { fast: t => `Ramadan · ${t}`, ten: () => "Last ten nights", back: t => `After Eid · ${t}` },
       empty: "There are no workouts or routines in this Hevy account yet, so there is nothing to plan from. Log a session in Hevy, or try the sample.",
       errors: {
         "signed-out": "Your Hevy connection ended after an hour. Connect again to continue.", "slow-down": "Hevy asked us to slow down. Wait five minutes, then try again.",
@@ -114,7 +114,7 @@
       yes: "احفظ", no: "إلغاء", saving: (a, b) => `نحفظ ${a} من ${b}…`,
       done: (part, f) => `تم حفظ: ${part}. افتح Hevy وانظر في الروتينات، في مجلد «${f}».`, nextPart: p => `التالي: ${p}`,
       again: "سبق أن حفظت نسخة من هذا. الحفظ مرة أخرى يضيف نسخة ثانية، فاحذف القديمة من Hevy.",
-      folder: y => `رمضان ${y}`, titles: { fast: t => `رمضان · ${t}`, ten: () => "العشر الأواخر", back: t => `رجوع · ${t}` },
+      folder: y => `رمضان ${y}`, titles: { fast: t => `رمضان · ${t}`, ten: () => "العشر الأواخر", back: t => `بعد العيد · ${t}` },
       empty: "لا توجد تمارين ولا روتينات في هذا الحساب بعد، فلا يوجد ما نخطط منه. سجل جلسة في Hevy، أو جرب المثال.",
       errors: {
         "signed-out": "انتهى الربط مع Hevy بعد ساعة. اربط مرة أخرى لتكمل.", "slow-down": "طلب Hevy أن نبطئ. انتظر خمس دقائق ثم حاول مرة أخرى.",
