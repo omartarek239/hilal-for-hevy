@@ -2,6 +2,8 @@
 
 **Your Hevy routines, ready for Ramadan.** Hilal reads the routines you already run and writes a lighter version for the fast, one short session for the last ten nights, and a week to build back after Eid. English and Arabic.
 
+**[Open the app](https://hilal-for-hevy.vercel.app)** · [See a sample, no account needed](https://hilal-for-hevy.vercel.app/?sample) · [بالعربية](https://hilal-for-hevy.vercel.app/?sample&lang=ar)
+
 Built for Hevy Labs 2026, Niche solution. An independent companion for Hevy, not made or endorsed by Hevy.
 
 ![The month](docs/month.jpg)
